@@ -80,6 +80,7 @@
         }
         
         .root-node { border: 2px solid var(--root-border) !important; box-shadow: 0 4px 20px var(--root-shadow); }
+        .node-expanded { width: calc(100vw - 32px) !important; max-width: calc(var(--app-width) - 32px) !important; }
         .tree-vertical-stack { display: flex; flex-direction: column; gap: 1.25rem; align-items: flex-start; padding-bottom: 5rem; }
         .node-and-children { display: flex; flex-direction: column; align-items: flex-start; width: 100%; margin-bottom: 0.5rem; }
         .node-row-container { display: flex; align-items: flex-start; gap: 2px; max-width: 100%; } /* 버튼 간격 조절 */
@@ -4818,7 +4819,7 @@
 
                 return `<div class="node-and-children">
                         <div class="node-row-container">
-                            <div id="node-${node.id}" class="node-box ${isRoot ? 'root-node' : ''}" style="${nodeStyle}" draggable="true" ondragstart="onDragStart(event, ${node.id})" ondragover="onDragOver(event, ${node.id})" ondragleave="onDragLeave(event)" ondrop="onDrop(event, ${node.id})"> <!-- Changed nodeStyle application -->
+                            <div id="node-${node.id}" class="node-box ${isRoot ? 'root-node' : ''} ${showDetail ? 'node-expanded' : ''}" style="${nodeStyle}" draggable="true" ondragstart="onDragStart(event, ${node.id})" ondragover="onDragOver(event, ${node.id})" ondragleave="onDragLeave(event)" ondrop="onDrop(event, ${node.id})"> <!-- Changed nodeStyle application -->
                                 <div class="p-2">
                                     <div class="flex items-start justify-between min-w-0">
                                         <div class="flex-1 min-w-0 cursor-pointer flex items-center" onclick="toggleCollapse(${node.id})">
@@ -5820,7 +5821,18 @@
         }
 
         function toggleCollapse(id) { collapsedStates[id] = !collapsedStates[id]; render(); }
-        function toggleDetail(id) { detailStates[id] = !detailStates[id]; render(); }
+        function toggleDetail(id) { 
+            detailStates[id] = !detailStates[id]; 
+            render(); 
+            if (detailStates[id]) {
+                setTimeout(() => {
+                    const el = document.getElementById(`node-${id}`);
+                    if (el) {
+                        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+                    }
+                }, 100);
+            }
+        }
         function toggleNodeSelection(id) { 
             if (!selectionMode) return;
             if (invalidParentIds.has(id)) { showToast('선택할 수 없는 나드입니다.'); return; }
