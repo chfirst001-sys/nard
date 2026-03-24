@@ -328,6 +328,7 @@
             padding: 2px; 
             background: conic-gradient(from var(--angle), transparent 70%, #ffd700 100%);
             -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
             -webkit-mask-composite: xor;
             mask-composite: exclude;
             z-index: 5;
@@ -4797,10 +4798,10 @@
             if (shouldRender) renderCurrentView();
         }
 
-        function render() { document.getElementById('tree-root').innerHTML = renderLevel('root'); }
+        function render() { document.getElementById('tree-root').innerHTML = renderLevel('root', 0); }
 
         // 트리 렌더링 수정: 펼치기 버튼을 노드 밖 오른쪽으로 이동
-        function renderLevel(parentId) {
+        function renderLevel(parentId, depth = 0) {
             const children = (nodesByParent[parentId] || []); 
             return children.map((node) => {
                 const isRoot = !node.parent_id;
@@ -4815,7 +4816,12 @@
                 const nodeBgStyle = (node.image_path)
                     ? `background-image: linear-gradient(to right, var(--node-bg) 0%, rgba(var(--node-bg-rgb), 0.8) 50%), url('${node.image_path || node.custom_bg_url}'); background-position: left center, right center; background-size: 50% 100%, auto 100%; background-repeat: no-repeat, no-repeat; background-blend-mode: multiply;`
                     : `background-color: var(--node-bg);`;
-                const nodeStyle = `${nodeBgStyle} ${node.custom_accent ? `border-color: ${node.custom_accent}; border-width: 1.5px;` : ''}`;
+                
+                let shiftStyle = '';
+                if (showDetail && depth > 0) {
+                    shiftStyle = `margin-left: -${depth * 33}px;`; // 들여쓰기(33px) 만큼 당겨줌
+                }
+                const nodeStyle = `${nodeBgStyle} ${node.custom_accent ? `border-color: ${node.custom_accent}; border-width: 1.5px;` : ''} ${shiftStyle}`;
 
                 return `<div class="node-and-children">
                         <div class="node-row-container">
@@ -4875,7 +4881,7 @@
                                     ${subNodes.map(c => `<span class="summary-tag cursor-pointer hover:bg-blue-600/50" onclick="event.stopPropagation(); openFullscreen(${c.id})">${c.title}</span>`).join("")}
                                 </div>` : ''}
                         </div>
-                        <div class="${isCollapsed ? 'hidden' : 'tree-line'}">${renderLevel(node.id)}</div>
+                        <div class="${isCollapsed ? 'hidden' : 'tree-line'}">${renderLevel(node.id, depth + 1)}</div>
                     </div>`;
             }).join("");
         }
@@ -5828,7 +5834,7 @@
                 setTimeout(() => {
                     const el = document.getElementById(`node-${id}`);
                     if (el) {
-                        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }
                 }, 100);
             }
