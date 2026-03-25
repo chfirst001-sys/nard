@@ -80,7 +80,7 @@
         }
         
         .root-node { border: 2px solid var(--root-border) !important; box-shadow: 0 4px 20px var(--root-shadow); }
-        .node-expanded { width: calc(100vw - 32px) !important; max-width: calc(var(--app-width) - 32px) !important; }
+        .node-expanded { transition: width 0.2s ease-in-out; }
         .tree-vertical-stack { display: flex; flex-direction: column; gap: 1.25rem; align-items: flex-start; padding-bottom: 5rem; }
         .node-and-children { display: flex; flex-direction: column; align-items: flex-start; width: 100%; margin-bottom: 0.5rem; }
         .node-row-container { display: flex; align-items: flex-start; gap: 2px; max-width: 100%; } /* 버튼 간격 조절 */
@@ -4817,11 +4817,12 @@
                     ? `background-image: linear-gradient(to right, var(--node-bg) 0%, rgba(var(--node-bg-rgb), 0.8) 50%), url('${node.image_path || node.custom_bg_url}'); background-position: left center, right center; background-size: 50% 100%, auto 100%; background-repeat: no-repeat, no-repeat; background-blend-mode: multiply;`
                     : `background-color: var(--node-bg);`;
                 
-                let shiftStyle = '';
-                if (showDetail && depth > 0) {
-                    shiftStyle = `margin-left: -${depth * 33}px;`; // 들여쓰기(33px) 만큼 당겨줌
+                let expandedWidthStyle = '';
+                if (showDetail) {
+                    // 제자리에서 남은 가로폭만큼 꽉 차도록 동적 너비 계산 (1depth 당 약 32px 들여쓰기 감안)
+                    expandedWidthStyle = `width: calc(100vw - 32px - ${depth * 32}px) !important; max-width: calc(var(--app-width) - 32px - ${depth * 32}px) !important;`;
                 }
-                const nodeStyle = `${nodeBgStyle} ${node.custom_accent ? `border-color: ${node.custom_accent}; border-width: 1.5px;` : ''} ${shiftStyle}`;
+                const nodeStyle = `${nodeBgStyle} ${node.custom_accent ? `border-color: ${node.custom_accent}; border-width: 1.5px;` : ''} ${expandedWidthStyle}`;
 
                 return `<div class="node-and-children">
                         <div class="node-row-container">
@@ -6474,8 +6475,8 @@
 
             if (node.mode === 'word') {
                 // Export as Word (HTML)
-                const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export HTML to Word Document with JavaScript</title></head><body>";
-                const footer = "</body></html>";
+                const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><" + "head><meta charset='utf-8'><title>Export HTML to Word Document with JavaScript</title></" + "head><" + "body>";
+                const footer = "</" + "body></" + "html>";
                 const sourceHTML = header + document.querySelector('.a4-page').innerHTML + footer;
                 const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
                 const fileDownload = document.createElement("a");
